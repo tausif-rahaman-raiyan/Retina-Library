@@ -55,3 +55,12 @@ Open `http://localhost:8000`.
 
 ## Deploy
 Push to the `main` branch. In GitHub, open **Settings → Pages** and choose **GitHub Actions** as the build/deployment source. The included workflow publishes the static site.
+
+
+## GitHub-hosted YouTube upload workflow
+
+See [GitHub automation setup](docs/GITHUB_AUTOMATION_SETUP.md). The manual Actions workflow accepts up to nine **authorized direct-download media URLs** and uploads them sequentially to the connected YouTube channel. On success it adds the returned YouTube IDs and links to the selected chapter in `data/library.json`.
+
+Workflow: **Actions → Authorized YouTube upload batch → Run workflow**.
+
+This workflow does not access LMS accounts, scrape LMS pages, use LMS cookies, or extract protected streaming URLs. The repository must be private before using any source metadata that should not be public. Configure the required GitHub Actions secrets before running it.
