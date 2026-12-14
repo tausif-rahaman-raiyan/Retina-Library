@@ -1,0 +1,66 @@
+name: Authorized YouTube upload batch
+on:
+  workflow_dispatch:
+    inputs:
+      course_id:
+        description: Existing course ID
+        required: true
+        type: string
+      subject_id:
+        description: Existing subject ID
+        required: true
+        type: string
+      chapter_id:
+        description: Chapter ID to create or update
+        required: true
+        type: string
+      chapter_title:
+        description: Chapter title
+        required: true
+        type: string
+      videos_json:
+        description: 'JSON array of 1-9 {title,url} objects; authorized direct downloadable media only'
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: retina-youtube-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Upload batch
+        env:
+          VIDEO_BATCH_JSON: ${{ inputs.videos_json }}
+          COURSE_ID: ${{ inputs.course_id }}
+          SUBJECT_ID: ${{ inputs.subject_id }}
+          CHAPTER_ID: ${{ inputs.chapter_id }}
+          CHAPTER_TITLE: ${{ inputs.chapter_title }}
+          SOURCE_ALLOWED_HOSTS: ${{ secrets.SOURCE_ALLOWED_HOSTS }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'private' }}
+          MAX_VIDEO_BYTES: '8589934592'
+        run: python scripts/upload_batch.py
+      - name: Commit library metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/library.json
+          if git diff --cached --quiet; then
+            echo "No library changes."
+          else
+            git commit -m "Add uploaded YouTube lessons to library"
+            git push
+          fi
