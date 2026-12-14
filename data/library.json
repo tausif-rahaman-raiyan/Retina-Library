@@ -1,0 +1,17 @@
+{
+  "libraryName": "Retina Study Library",
+  "courses": [
+    {
+      "id": "medical-admission-2026",
+      "title": "মেডিকেল এ্যাডমিশন প্রোগ্রাম - ২০২৬ (অফলাইন ও অনলাইন)",
+      "description": "Medical admission preparation course. Add your authorized lessons and study PDFs below.",
+      "subjects": [
+        { "id": "biology", "name": "Biology", "icon": "🧬", "chapters": [] },
+        { "id": "chemistry", "name": "Chemistry", "icon": "⚗️", "chapters": [] },
+        { "id": "physics", "name": "Physics", "icon": "⚛️", "chapters": [] },
+        { "id": "english", "name": "English", "icon": "📖", "chapters": [] },
+        { "id": "general-knowledge", "name": "General Knowledge", "icon": "🧠", "chapters": [] }
+      ]
+    }
+  ]
+}
