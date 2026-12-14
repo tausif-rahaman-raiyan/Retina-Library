@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "paused": false,
+  "pause_reason": null,
+  "last_workflow_execution": null,
+  "last_workflow_name": null,
+  "last_workflow_status": "idle",
+  "last_error": null,
+  "next_scheduled_execution": null,
+  "recent_logs": [],
+  "updated_at": "2026-12-14T23:27:00Z"
+}

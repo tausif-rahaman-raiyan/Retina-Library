@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Retina Study Library automation pipeline dashboard for batch processing, quota monitoring, and YouTube publishing.">
+<title>Automation Dashboard — Retina Study Library</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--text:#edf3fb;--muted:#91a2b9;--accent:#79a9ff;--accent2:#9c8cff;--green:#65d6b0;--amber:#f6c16b;--red:#f07d85;--shadow:0 18px 50px #02071166}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 85% -10%,#20365b 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:72px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,56px);backdrop-filter:blur(16px);position:sticky;top:0;background:#0b1220df;z-index:10;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750}
+.brandmark{height:36px;width:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#75a8ff,#9b86ff);color:#0d1728;font-size:18px;font-weight:800}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:1.4px;text-transform:uppercase}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 13px;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#4b678f;background:#1c2c44}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:linear-gradient(120deg,#78aaff,#9b8aff);border:0;color:#0b1526;font-weight:700}
+.btn-danger{border-color:#68333a;background:#2b161a;color:#ffb4b9}
+.btn-ok{border-color:#2c5e4e;background:#122b24;color:#8be8c7}
+.wrap{max-width:1420px;margin:0 auto;padding:28px clamp(16px,4vw,56px) 64px;display:grid;gap:24px}
+.head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+h1{font-size:clamp(24px,3.2vw,34px);margin:4px 0;letter-spacing:-.8px}
+.sub{color:var(--muted);margin:0}
+.status-banner{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;border:1px solid transparent}
+.b-ok{background:#122d26;color:var(--green);border-color:#265b4c}
+.b-warn{background:#2d2412;color:var(--amber);border-color:#614b21}
+.b-err{background:#2f171b;color:var(--red);border-color:#682f36}
+.b-info{background:#172844;color:var(--accent);border-color:#304f80}
+.b-muted{background:#182232;color:var(--muted);border-color:#2b3a50}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+.metric label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.metric strong{display:block;font-size:26px;margin-top:6px;letter-spacing:-.5px}
+.grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.card-head h2{font-size:16px;margin:0}
+.controls-grid{display:flex;flex-wrap:wrap;gap:9px}
+.kv-list{display:grid;gap:10px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid #ffffff0c;font-size:13px}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{text-align:right;word-break:break-word}
+.table-wrap{overflow:auto;max-height:420px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid #ffffff0f;vertical-align:middle}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.9px;position:sticky;top:0;background:var(--panel)}
+.progress-track{height:8px;background:#0a111c;border-radius:999px;overflow:hidden;border:1px solid var(--line);min-width:90px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green))}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.input{background:#0c1422;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 11px;outline:none}
+.input:focus{border-color:var(--accent)}
+.auth-box{border:1px solid #354e73;background:#132136;border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.log-list{display:grid;gap:8px;max-height:240px;overflow:auto}
+.log-item{background:#0e1726;border:1px solid #ffffff0d;border-radius:10px;padding:9px 12px;font-size:12px}
+.log-item small{color:var(--muted);display:block}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2e48;border:1px solid #49668e;color:#eef5ff;padding:10px 16px;border-radius:11px;box-shadow:var(--shadow);z-index:50}
+.hidden{display:none!important}
+@media(max-width:960px){.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brandmark">R</div>
+    <div>Retina Automation<small>GITHUB ACTIONS PIPELINE CONTROL</small></div>
+  </div>
+  <div class="top-actions">
+    <a class="btn" href="/">← Study Library</a>
+    <button class="btn" id="refreshBtn">↻ Refresh</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">REMOTE VIDEO PIPELINE</div>
+      <h1>Automation &amp; Queue Management</h1>
+      <p class="sub">Real-time state from persistent queue storage, batch tracker, quota monitor, and YouTube uploader.</p>
+    </div>
+    <div id="modeBadge" class="badge b-info">LIVE BACKEND</div>
+  </div>
+
+  <div id="authPanel" class="auth-box hidden"></div>
+
+  <div class="status-banner">
+    <div>
+      <strong>Pipeline State:</strong>
+      <span id="pipelineBadge" class="badge b-muted">LOADING</span>
+      <span id="pauseReasonText" style="color:var(--muted);margin-left:8px;font-size:13px"></span>
+    </div>
+    <div class="controls-grid">
+      <button class="btn btn-primary" data-action="start">▶ Start Automation</button>
+      <button class="btn" data-action="pause">⏸ Pause</button>
+      <button class="btn btn-ok" data-action="resume">▷ Resume</button>
+      <button class="btn" data-action="collect">⌕ Run Link Collector</button>
+      <button class="btn" data-action="run-next-batch">⚡ Run Next Batch (9)</button>
+      <button class="btn btn-danger" data-action="retry-failed">↻ Retry Failed</button>
+      <button class="btn" data-action="check-quota">◔ Check Quota</button>
+      <button class="btn" data-action="publish-website">↗ Sync Website</button>
+    </div>
+  </div>
+
+  <section class="metrics" id="overviewMetrics">
+    <div class="metric"><label>Total Collected</label><strong id="mCollected">0</strong></div>
+    <div class="metric"><label>Total Processed</label><strong id="mProcessed">0</strong></div>
+    <div class="metric"><label>Total Published</label><strong id="mPublished">0</strong></div>
+    <div class="metric"><label>Pending</label><strong id="mPending">0</strong></div>
+    <div class="metric"><label>Failed</label><strong id="mFailed">0</strong></div>
+    <div class="metric"><label>Current Batch</label><strong id="mCurrentBatch">—</strong></div>
+    <div class="metric"><label>Completed Batches</label><strong id="mCompletedBatches">0</strong></div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2>Batch Manager (9 Videos / Batch)</h2>
+        <span class="sub" id="batchSummaryText">0 batches</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Batch</th>
+              <th>Videos</th>
+              <th>Progress</th>
+              <th>Status</th>
+              <th>Last Execution</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody">
+            <tr><td colspan="5" style="color:var(--muted)">No batches created yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>System &amp; Quota Monitoring</h2>
+      </div>
+      <div class="kv-list" id="systemKv"></div>
+      <div style="margin-top:16px">
+        <div class="eyebrow" style="margin-bottom:8px">RECENT EXECUTION LOGS</div>
+        <div class="log-list" id="logList">
+          <div class="log-item">No execution events recorded yet.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Video Manager</h2>
+      </div>
+      <div class="toolbar">
+        <input class="input" id="videoSearch" placeholder="Search lesson or URL…">
+        <select class="input" id="statusFilter">
+          <option value="ALL">All Statuses</option>
+          <option value="COLLECTED">COLLECTED</option>
+          <option value="PENDING">PENDING</option>
+          <option value="DOWNLOADING">DOWNLOADING</option>
+          <option value="DOWNLOADED">DOWNLOADED</option>
+          <option value="UPLOADING">UPLOADING</option>
+          <option value="PUBLISHED">PUBLISHED</option>
+          <option value="WAITING_FOR_QUOTA">WAITING_FOR_QUOTA</option>
+          <option value="FAILED">FAILED</option>
+          <option value="SKIPPED">SKIPPED</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lesson Title</th>
+            <th>Batch</th>
+            <th>Original LSM URL</th>
+            <th>YouTube URL</th>
+            <th>Status</th>
+            <th>Retries</th>
+          </tr>
+        </thead>
+        <tbody id="videoTableBody">
+          <tr><td colspan="6" style="color:var(--muted)">No videos collected yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let latestState = null;
+let authToken = null; // Kept in JS memory only (never localStorage/sessionStorage)
+let isStaticMode = false;
+
+function esc(str = '') {
+  return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function safeHref(url) {
+  try {
+    const parsed = new URL(String(url));
+    return parsed.protocol === 'https:' ? parsed.href : '#';
+  } catch {
+    return '#';
+  }
+}
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function badgeClass(status) {
+  switch (status) {
+    case 'PUBLISHED':
+    case 'COMPLETED':
+    case 'completed':
+      return 'b-ok';
+    case 'WAITING_FOR_QUOTA':
+    case 'waiting_for_quota':
+    case 'paused':
+    case 'QUEUED':
+    case 'PROCESSING':
+      return 'b-warn';
+    case 'FAILED':
+    case 'failed':
+    case 'PARTIAL_FAILURE':
+      return 'b-err';
+    default:
+      return 'b-info';
+  }
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString();
+}
+
+async function fetchAuthStatus() {
+  if (isStaticMode) return;
+  try {
+    const headers = authToken ? { Authorization: `Bearer ${authToken}` } : {};
+    const res = await fetch('/api/automation/auth/status', { headers });
+    if (!res.ok) return;
+    const data = await res.json();
+    renderAuthPanel(data);
+  } catch {
+    // ignore in static mode
+  }
+}
+
+function renderAuthPanel(auth) {
+  const panel = $('#authPanel');
+  if (isStaticMode) {
+    panel.classList.remove('hidden');
+    panel.innerHTML = '<div><strong>Read-Only Static Mode</strong><div class="sub">Control actions require the Node.js dashboard server or GitHub Actions UI.</div></div>';
+    return;
+  }
+  if (auth.authenticated) {
+    panel.classList.add('hidden');
+    return;
+  }
+  panel.classList.remove('hidden');
+  if (auth.needsSetup) {
+    panel.innerHTML = `
+      <div>
+        <strong>First-Run Admin Setup</strong>
+        <div class="sub">Claim a dashboard admin passcode (min 8 chars) to authorize remote control actions.</div>
+      </div>
+      <form id="authForm" class="toolbar">
+        <input type="password" class="input" id="passcodeInput" placeholder="Choose admin passcode" minlength="8" required>
+        <button type="submit" class="btn btn-primary">Claim Passcode</button>
+      </form>`;
+    $('#authForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const passcode = $('#passcodeInput').value;
+      const r = await fetch('/api/automation/auth/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode }),
+      });
+      const body = await r.json();
+      if (!r.ok) return toast(body.error || 'Setup failed');
+      authToken = body.token;
+      toast('Admin passcode claimed.');
+      await fetchAuthStatus();
+    };
+  } else {
+    panel.innerHTML = `
+      <div>
+        <strong>Control Actions Locked</strong>
+        <div class="sub">Sign in with your admin passcode to pause, resume, collect, or trigger batches.</div>
+      </div>
+      <form id="authForm" class="toolbar">
+        <input type="password" class="input" id="passcodeInput" placeholder="Admin passcode" required>
+        <button type="submit" class="btn btn-primary">Unlock Controls</button>
+      </form>`;
+    $('#authForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const passcode = $('#passcodeInput').value;
+      const r = await fetch('/api/automation/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode }),
+      });
+      const body = await r.json();
+      if (!r.ok) return toast(body.error || 'Invalid passcode');
+      authToken = body.token;
+      toast('Dashboard controls unlocked.');
+      await fetchAuthStatus();
+    };
+  }
+}
+
+async function loadState() {
+  try {
+    const res = await fetch('/api/automation/state', { cache: 'no-store' });
+    if (res.ok) {
+      isStaticMode = false;
+      latestState = await res.json();
+      $('#modeBadge').textContent = 'LIVE BACKEND';
+      renderState(latestState);
+      await fetchAuthStatus();
+      return;
+    }
+  } catch {
+    // fall through to static JSON fallback
+  }
+
+  // Static GitHub Pages fallback (reads persisted JSON directly)
+  isStaticMode = true;
+  $('#modeBadge').textContent = 'READ-ONLY PAGES';
+  $('#modeBadge').className = 'badge b-warn';
+  const [videosDoc, batchesDoc, queueDoc, quotaDoc, systemDoc] = await Promise.all([
+    fetch('../data/videos.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ videos: [] })),
+    fetch('../data/batches.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ batches: [] })),
+    fetch('../data/queue.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({})),
+    fetch('../data/quota.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({})),
+    fetch('../data/system_state.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({})),
+  ]);
+  const videos = videosDoc.videos || [];
+  const batches = batchesDoc.batches || [];
+  const published = videos.filter((v) => v.processing_status === 'PUBLISHED').length;
+  const failed = videos.filter((v) => v.processing_status === 'FAILED').length;
+  latestState = {
+    overview: {
+      total_collected: videos.length,
+      total_processed: published + failed,
+      total_published: published,
+      pending: videos.length - published - failed,
+      failed,
+      current_batch: queueDoc.current_batch_number ?? null,
+      completed_batches: batches.filter((b) => b.status === 'COMPLETED').length,
+      total_batches: batches.length,
+    },
+    batches,
+    videos,
+    queue: queueDoc,
+    quota: quotaDoc,
+    system_state: systemDoc,
+    integrations: {},
+  };
+  renderState(latestState);
+  renderAuthPanel({});
+}
+
+function renderState(state) {
+  const ov = state.overview || {};
+  $('#mCollected').textContent = ov.total_collected ?? 0;
+  $('#mProcessed').textContent = ov.total_processed ?? 0;
+  $('#mPublished').textContent = ov.total_published ?? 0;
+  $('#mPending').textContent = ov.pending ?? 0;
+  $('#mFailed').textContent = ov.failed ?? 0;
+  $('#mCurrentBatch').textContent = ov.current_batch != null ? `#${String(ov.current_batch).padStart(3, '0')}` : '—';
+  $('#mCompletedBatches').textContent = ov.completed_batches ?? 0;
+
+  const sys = state.system_state || {};
+  const paused = Boolean(sys.paused);
+  const pipeEl = $('#pipelineBadge');
+  pipeEl.textContent = paused ? 'PAUSED' : (sys.last_workflow_status || 'READY').toUpperCase();
+  pipeEl.className = `badge ${paused ? 'b-warn' : badgeClass(sys.last_workflow_status)}`;
+  $('#pauseReasonText').textContent = paused && sys.pause_reason ? sys.pause_reason : '';
+
+  const batches = state.batches || [];
+  $('#batchSummaryText').textContent = `${batches.length} batch(es) · ${ov.completed_batches ?? 0} completed`;
+  $('#batchTableBody').innerHTML = batches.length
+    ? batches
+        .slice()
+        .reverse()
+        .map((b) => {
+          const total = b.total_videos || 0;
+          const done = b.published_count || 0;
+          const pct = total ? Math.round((done / total) * 100) : 0;
+          return `
+            <tr>
+              <td><strong>Batch ${String(b.batch_number).padStart(3, '0')}</strong></td>
+              <td>${done}/${total}</td>
+              <td><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></td>
+              <td><span class="badge ${badgeClass(b.status)}">${esc(b.status)}</span></td>
+              <td>${esc(formatDate(b.last_execution_at || b.created_at))}</td>
+            </tr>`;
+        })
+        .join('')
+    : '<tr><td colspan="5" style="color:var(--muted)">No batches created yet.</td></tr>';
+
+  const quota = state.quota || {};
+  const integ = state.integrations || {};
+  const limitText =
+    quota.configured_daily_limit != null
+      ? `${quota.units_used_today || 0} / ${quota.configured_daily_limit} units`
+      : `${quota.units_used_today || 0} units used (daily limit unconfigured — verify in Google Cloud Console)`;
+
+  $('#systemKv').innerHTML = `
+    <div class="kv"><span>Last Workflow Execution</span><span>${esc(formatDate(sys.last_workflow_execution))} (${esc(sys.last_workflow_name || 'none')})</span></div>
+    <div class="kv"><span>Current Queue Status</span><span>${paused ? 'Paused' : 'Active'} · ${(state.queue?.pending_video_ids || []).length} queued</span></div>
+    <div class="kv"><span>YouTube Quota Status</span><span><span class="badge ${quota.quota_exhausted ? 'b-err' : 'b-ok'}">${quota.quota_exhausted ? 'EXHAUSTED' : 'AVAILABLE'}</span> ${esc(limitText)}</span></div>
+    <div class="kv"><span>Next Quota Reset (PT Midnight)</span><span>${esc(formatDate(quota.reset_at))}</span></div>
+    <div class="kv"><span>Latest Error</span><span style="color:${sys.last_error ? 'var(--red)' : 'var(--muted)'}">${esc(sys.last_error || quota.last_quota_error || 'None')}</span></div>
+    <div class="kv"><span>GitHub Actions Dispatch</span><span>${integ.github_actions_configured ? esc(integ.github_repository) : 'Not configured on server'}</span></div>
+    <div class="kv"><span>Next Scheduled Run</span><span>Cron: Link Collector (6h), Batch Worker (4h), Quota Monitor (1h)</span></div>
+  `;
+
+  const logs = sys.recent_logs || [];
+  $('#logList').innerHTML = logs.length
+    ? logs
+        .slice(0, 20)
+        .map(
+          (l) => `
+          <div class="log-item">
+            <div><span class="badge ${badgeClass(l.status)}">${esc(l.status)}</span> <strong>${esc(l.workflow)}</strong> — ${esc(l.message)}</div>
+            <small>${esc(formatDate(l.timestamp))}${l.error ? ` · Error: ${esc(l.error)}` : ''}</small>
+          </div>`
+        )
+        .join('')
+    : '<div class="log-item">No execution events recorded yet.</div>';
+
+  renderVideos();
+}
+
+function renderVideos() {
+  const videos = (latestState && latestState.videos) || [];
+  const query = ($('#videoSearch').value || '').toLowerCase().trim();
+  const filter = $('#statusFilter').value;
+
+  const filtered = videos.filter((v) => {
+    if (filter !== 'ALL' && v.processing_status !== filter) return false;
+    if (!query) return true;
+    return `${v.lesson_title || ''} ${v.course_title || ''} ${v.original_url || ''} ${v.youtube_url || ''}`
+      .toLowerCase()
+      .includes(query);
+  });
+
+  $('#videoTableBody').innerHTML = filtered.length
+    ? filtered
+        .map((v) => {
+          const origHref = safeHref(v.original_url);
+          const ytHref = v.youtube_url ? safeHref(v.youtube_url) : null;
+          return `
+            <tr>
+              <td>
+                <strong>${esc(v.lesson_title)}</strong>
+                <div style="color:var(--muted);font-size:11px">${esc(v.course_title || '')}${v.last_error ? ` · <span style="color:var(--red)">${esc(v.last_error)}</span>` : ''}</div>
+              </td>
+              <td>${v.batch_number != null ? `#${String(v.batch_number).padStart(3, '0')}` : '—'}</td>
+              <td>${origHref !== '#' ? `<a href="${esc(origHref)}" target="_blank" rel="noopener noreferrer">Source Link ↗</a>` : '—'}</td>
+              <td>${ytHref && ytHref !== '#' ? `<a href="${esc(ytHref)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>` : '<span style="color:var(--muted)">Pending</span>'}</td>
+              <td><span class="badge ${badgeClass(v.processing_status)}">${esc(v.processing_status)}</span></td>
+              <td>${Number(v.retry_count || 0)}</td>
+            </tr>`;
+        })
+        .join('')
+    : '<tr><td colspan="6" style="color:var(--muted)">No matching videos found.</td></tr>';
+}
+
+async function triggerControl(action) {
+  if (isStaticMode) {
+    return toast('Read-only GitHub Pages mode. Use the Node.js server or GitHub Actions tab.');
+  }
+  if (!authToken) {
+    toast('Unlock controls with your admin passcode first.');
+    $('#passcodeInput')?.focus();
+    return;
+  }
+  const res = await fetch('/api/automation/control', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${authToken}`,
+    },
+    body: JSON.stringify({ action }),
+  });
+  const body = await res.json();
+  if (!res.ok) {
+    toast(body.error || `Failed action: ${action}`);
+    return;
+  }
+  if (body.state) {
+    latestState = body.state;
+    renderState(latestState);
+  }
+  const msg = body.dispatch?.dispatched
+    ? `Dispatched ${body.dispatch.workflow} on GitHub Actions.`
+    : body.message || body.dispatch?.reason || `Action '${action}' completed.`;
+  toast(msg);
+}
+
+document.querySelectorAll('[data-action]').forEach((btn) => {
+  btn.onclick = () => triggerControl(btn.dataset.action);
+});
+$('#refreshBtn').onclick = loadState;
+$('#videoSearch').oninput = renderVideos;
+$('#statusFilter').onchange = renderVideos;
+
+loadState();
+setInterval(loadState, 30000);
+</script>
+</body>
+</html>

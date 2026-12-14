@@ -1,0 +1,48 @@
+{
+  "project_name": "Retina-Study-Library",
+  "batch_size": 9,
+  "max_retries": 3,
+  "retry_backoff_base_seconds": 300,
+  "max_video_bytes": 8589934592,
+  "download_timeout_seconds": 1800,
+  "runner_max_videos_per_run": 9,
+  "youtube": {
+    "privacy_status": "private",
+    "category_id": "27",
+    "default_tags": [
+      "Retina Study Library",
+      "Medical Education",
+      "Study Lesson"
+    ],
+    "upload_unit_cost": 1600,
+    "status_check_unit_cost": 1,
+    "daily_quota_units": null
+  },
+  "lsm": {
+    "base_url": "",
+    "login_url": "",
+    "catalog_url": "",
+    "mode": "json_manifest",
+    "allowed_hosts": [],
+    "course_pages": [],
+    "pagination_param": "page",
+    "max_pages": 25,
+    "html_selectors": {
+      "course_title": "h1, .course-title",
+      "subject_item": ".class_contents_accordion .class_contents_subject",
+      "subject_title": ".class_contents_subject_trigger strong",
+      "lesson_item": ".lesson-item, [data-lesson]",
+      "lesson_title": ".lesson-title, a",
+      "video_link": "a[href], video source[src], [data-video-url]"
+    }
+  },
+  "website": {
+    "library_path": "data/library.json",
+    "default_course_id": "medical-admission-2026",
+    "default_subject_id": "biology"
+  },
+  "automation": {
+    "schedule_cron": "0 */4 * * *",
+    "quota_check_cron": "15 * * * *"
+  }
+}

@@ -4,13 +4,20 @@
     {
       "id": "medical-admission-2026",
       "title": "মেডিকেল এ্যাডমিশন প্রোগ্রাম - ২০২৬ (অফলাইন ও অনলাইন)",
-      "description": "Medical admission preparation course. Add your authorized lessons and study PDFs below.",
+      "description": "Medical admission preparation course with all 12 subjects and lecture tracks.",
       "subjects": [
-        { "id": "biology", "name": "Biology", "icon": "🧬", "chapters": [] },
-        { "id": "chemistry", "name": "Chemistry", "icon": "⚗️", "chapters": [] },
-        { "id": "physics", "name": "Physics", "icon": "⚛️", "chapters": [] },
-        { "id": "english", "name": "English", "icon": "📖", "chapters": [] },
-        { "id": "general-knowledge", "name": "General Knowledge", "icon": "🧠", "chapters": [] }
+        { "id": "model-test-solve-class", "name": "Model Test Solve Class", "icon": "📝", "expectedLectures": 3, "chapters": [] },
+        { "id": "class-schedule-routine", "name": "Class Schedule & Routine", "icon": "🗓️", "expectedLectures": 4, "chapters": [] },
+        { "id": "botany", "name": "Botany", "icon": "🌿", "expectedLectures": 15, "chapters": [] },
+        { "id": "zoology", "name": "Zoology", "icon": "🧬", "expectedLectures": 13, "chapters": [] },
+        { "id": "chemistry", "name": "Chemistry", "icon": "⚗️", "expectedLectures": 15, "chapters": [] },
+        { "id": "physics", "name": "Physics", "icon": "⚛️", "expectedLectures": 15, "chapters": [] },
+        { "id": "english", "name": "English", "icon": "📖", "expectedLectures": 8, "chapters": [] },
+        { "id": "general-knowledge", "name": "General Knowledge", "icon": "🧠", "expectedLectures": 10, "chapters": [] },
+        { "id": "question-bank-solve-class", "name": "Question Bank Solve Class", "icon": "📚", "expectedLectures": 6, "chapters": [] },
+        { "id": "textbook-mcq-extra-book-info", "name": "Text Book MCQ & Extra Book Info Class", "icon": "📘", "expectedLectures": 2, "chapters": [] },
+        { "id": "important-videos-documents", "name": "Important Videos & Documents", "icon": "🎬", "expectedLectures": 14, "chapters": [] },
+        { "id": "varsity-math-program", "name": "Varsity Math Program", "icon": "📐", "expectedLectures": 16, "chapters": [] }
       ]
     }
   ]

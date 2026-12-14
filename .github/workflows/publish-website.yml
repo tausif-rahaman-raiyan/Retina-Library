@@ -1,0 +1,45 @@
+name: Publish Website Library
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: retina-publish-website
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Sync confirmed YouTube URLs to data/library.json
+        run: python -m src.main publish-website
+
+      - name: Commit website catalog updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/library.json data/videos.json data/system_state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish verified YouTube lessons to website library"
+            git push
+          fi
+
+      - name: Trigger GitHub Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml || true

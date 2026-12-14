@@ -1,0 +1,70 @@
+name: Collect LSM Video Links
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: retina-video-pipeline
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect authorized LSM links and prepare batch
+        id: collector
+        env:
+          LSM_BASE_URL: ${{ secrets.LSM_BASE_URL }}
+          LSM_LOGIN_URL: ${{ secrets.LSM_LOGIN_URL }}
+          LSM_USERNAME: ${{ secrets.LSM_USERNAME }}
+          LSM_PASSWORD: ${{ secrets.LSM_PASSWORD }}
+          LSM_COURSE_CATALOG_URL: ${{ vars.LSM_COURSE_CATALOG_URL || secrets.LSM_COURSE_CATALOG_URL }}
+          LSM_SESSION_SECRET: ${{ secrets.LSM_SESSION_SECRET }}
+          SOURCE_ALLOWED_HOSTS: ${{ secrets.SOURCE_ALLOWED_HOSTS }}
+          DATABASE_CONFIG: ${{ secrets.DATABASE_CONFIG }}
+        run: |
+          python -m src.main collect > collect_result.json
+          python -m src.main create-batch > batch_result.json
+          python - <<'PY'
+          import json
+          c = json.load(open("collect_result.json"))
+          b = json.load(open("batch_result.json"))
+          has_batch = b.get("batch") is not None
+          with open(os.environ["GITHUB_OUTPUT"] if "GITHUB_OUTPUT" in __import__("os").environ else "/dev/null", "a") as f:
+              f.write(f"has_batch={'true' if has_batch else 'false'}\n")
+              f.write(f"collected_new={c.get('collected_new', 0)}\n")
+          PY
+          rm -f collect_result.json batch_result.json
+
+      - name: Persist queue and video database
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "Collect LSM video links and queue batch"
+            git push
+          fi
+
+      - name: Trigger batch processing if batch is ready
+        if: steps.collector.outputs.has_batch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run process-batch.yml

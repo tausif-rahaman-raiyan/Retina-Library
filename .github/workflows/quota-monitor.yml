@@ -1,0 +1,60 @@
+name: YouTube Quota Monitor & Auto-Resume
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 * * * *'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: retina-video-pipeline
+  cancel-in-progress: false
+
+jobs:
+  check-quota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check quota window and resume waiting items if reset
+        id: quota
+        env:
+          YOUTUBE_DAILY_QUOTA_UNITS: ${{ vars.YOUTUBE_DAILY_QUOTA_UNITS }}
+        run: |
+          python -m src.main check-quota > quota_out.json
+          python - <<'PY'
+          import json, os
+          res = json.load(open("quota_out.json"))
+          should_run = bool(res.get("can_upload")) and (res.get("requeued_waiting", 0) > 0 or res.get("resumed"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"should_resume={'true' if should_run else 'false'}\n")
+          PY
+          rm -f quota_out.json
+
+      - name: Persist quota and queue state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "Update quota window status"
+            git push
+          fi
+
+      - name: Resume batch processing after quota reset
+        if: steps.quota.outputs.should_resume == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run process-batch.yml

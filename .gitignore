@@ -1,0 +1,34 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+client_secret*.json
+token*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Temporary media & locks
+tmp/
+downloads/
+*.mp4
+*.m4v
+*.mov
+*.webm
+*.mkv
+*.part
+*.ytdl
+data/.locks/
+data/.admin_auth.json
+
+# Node
+node_modules/
+npm-debug.log*

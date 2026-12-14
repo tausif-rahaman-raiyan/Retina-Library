@@ -1,0 +1,67 @@
+name: Retry Failed Videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Force retry even if max retries reached
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: '45 */6 * * *'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: retina-video-pipeline
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Requeue eligible failed videos
+        id: retry
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            python -m src.main retry-failed --force > retry_out.json
+          else
+            python -m src.main retry-failed > retry_out.json
+          fi
+          python - <<'PY'
+          import json, os
+          res = json.load(open("retry_out.json"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"requeued={res.get('requeued', 0)}\n")
+          PY
+          rm -f retry_out.json
+
+      - name: Commit requeued items
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "Requeue failed videos for automatic retry"
+            git push
+          fi
+
+      - name: Trigger batch processing for retried items
+        if: steps.retry.outputs.requeued != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run process-batch.yml
