@@ -2,12 +2,19 @@
   "version": 1,
   "paused": false,
   "pause_reason": null,
-  "last_workflow_execution": "2026-12-21T01:13:26.980426Z",
-  "last_workflow_name": "quota_monitor",
-  "last_workflow_status": "completed",
+  "last_workflow_execution": "2026-12-21T06:03:59.079165Z",
+  "last_workflow_name": "process_batch",
+  "last_workflow_status": "idle",
   "last_error": null,
   "next_scheduled_execution": null,
   "recent_logs": [
+    {
+      "timestamp": "2026-12-21T06:03:59.079165Z",
+      "workflow": "process_batch",
+      "status": "idle",
+      "message": "No eligible videos pending in queue.",
+      "error": null
+    },
     {
       "timestamp": "2026-12-21T01:13:26.980426Z",
       "workflow": "quota_monitor",
@@ -289,5 +296,5 @@
       "error": null
     }
   ],
-  "updated_at": "2026-12-21T01:13:26.980437Z"
+  "updated_at": "2026-12-21T06:03:59.079177Z"
 }
