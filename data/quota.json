@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "quota_window_pt_date": "2026-12-22",
+  "quota_window_pt_date": "2026-12-23",
   "units_used_today": 0,
   "configured_daily_limit": null,
   "requests_today": 0,
   "quota_exhausted": false,
   "exhausted_at": null,
-  "reset_at": "2026-12-23T08:00:00Z",
+  "reset_at": "2026-12-24T08:00:00Z",
   "last_quota_error": null,
-  "updated_at": "2026-12-22T11:58:37.707858Z"
+  "updated_at": "2026-12-23T09:52:23.019219Z"
 }
