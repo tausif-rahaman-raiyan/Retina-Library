@@ -2,12 +2,19 @@
   "version": 1,
   "paused": false,
   "pause_reason": null,
-  "last_workflow_execution": "2026-12-27T07:07:17.951797Z",
+  "last_workflow_execution": "2026-12-27T14:28:53.945482Z",
   "last_workflow_name": "quota_monitor",
   "last_workflow_status": "completed",
   "last_error": null,
   "next_scheduled_execution": null,
   "recent_logs": [
+    {
+      "timestamp": "2026-12-27T14:28:53.945482Z",
+      "workflow": "quota_monitor",
+      "status": "completed",
+      "message": "Quota check passed.",
+      "error": null
+    },
     {
       "timestamp": "2026-12-27T07:07:17.951797Z",
       "workflow": "quota_monitor",
@@ -597,5 +604,5 @@
       "error": null
     }
   ],
-  "updated_at": "2026-12-27T07:07:17.951807Z"
+  "updated_at": "2026-12-27T14:28:53.945495Z"
 }
